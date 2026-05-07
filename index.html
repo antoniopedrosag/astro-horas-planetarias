@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Horas Planetárias</title>
+  </head>
+  <body class="hp-page">
+    <!-- Horas Planetárias — versão fluida e responsiva para Módulo de Código Divi -->
+    <div id="horas-planetarias-divi">
+      <main class="app-shell">
+        <section class="hero">
+          <h1>Horas Planetárias</h1>
+          <p class="subtitle">Relógio ao vivo com a regência planetária das horas sazonais</p>
+          <div class="hero-toolbar">
+            <button
+              id="darkModeToggle"
+              type="button"
+              class="hp-btn-secondary hp-theme-toggle"
+              aria-pressed="false"
+              aria-label="Ativar modo escuro"
+              title="Modo escuro"
+            >
+              <svg
+                class="hp-theme-glyph hp-theme-glyph--to-dark"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6" />
+                <circle cx="12" cy="12" r="4.25" stroke="currentColor" stroke-width="1.45" opacity="0.45" />
+              </svg>
+              <svg
+                class="hp-theme-glyph hp-theme-glyph--to-light"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="3.75" stroke="currentColor" stroke-width="1.6" />
+                <circle cx="12" cy="12" r="1.05" fill="currentColor" />
+                <path
+                  d="M12 2.75v2.35M12 18.9v2.35M2.75 12h2.35M18.9 12h2.35"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="controls glass-card">
+          <div class="field">
+            <label for="locationSelect">Localidade (Portugal)</label>
+            <select id="locationSelect">
+              <option value="manual">Personalizado</option>
+              <option value="lisboa" selected>Lisboa</option>
+              <option value="porto">Porto</option>
+              <option value="braga">Braga</option>
+              <option value="coimbra">Coimbra</option>
+              <option value="aveiro">Aveiro</option>
+              <option value="faro">Faro</option>
+              <option value="setubal">Setúbal</option>
+              <option value="evora">Évora</option>
+              <option value="viseu">Viseu</option>
+              <option value="guarda">Guarda</option>
+              <option value="leiria">Leiria</option>
+              <option value="castelo_branco">Castelo Branco</option>
+              <option value="viana_do_castelo">Viana do Castelo</option>
+              <option value="vila_real">Vila Real</option>
+              <option value="ponta_delgada">Ponta Delgada</option>
+              <option value="funchal">Funchal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lat">Latitude</label>
+            <input id="lat" type="number" step="any" value="38.7223" />
+          </div>
+          <div class="field">
+            <label for="lng">Longitude</label>
+            <input id="lng" type="number" step="any" value="-9.1393" />
+          </div>
+          <div class="field">
+            <label for="tz">Fuso horário (IANA)</label>
+            <input id="tz" type="text" value="Europe/Lisbon" />
+          </div>
+          <button id="refreshBtn" type="button">Atualizar</button>
+        </section>
+
+        <section class="status glass-card">
+          <div class="status-item">
+            <span class="label">Agora</span>
+            <strong id="nowTime">--:--:--</strong>
+          </div>
+          <div class="status-item">
+            <span class="label">Data da consulta</span>
+            <div class="date-actions">
+              <button id="datePickerBtn" class="date-picker-btn" type="button">
+                <span id="currentDate">--/--/----</span>
+                <span aria-hidden="true">📅</span>
+              </button>
+              <button id="todayBtn" class="today-btn" type="button">Hoje</button>
+            </div>
+          </div>
+          <div class="status-item">
+            <span class="label">Regente atual</span>
+            <strong id="currentRuler">-</strong>
+          </div>
+        </section>
+
+        <section id="calendarPanel" class="calendar-panel glass-card hidden">
+          <div class="calendar-month-year-row">
+            <div class="field calendar-field">
+              <label for="calendarMonthSelect">Mês</label>
+              <select id="calendarMonthSelect" class="hp-calendar-select">
+                <option value="0">Janeiro</option>
+                <option value="1">Fevereiro</option>
+                <option value="2">Março</option>
+                <option value="3">Abril</option>
+                <option value="4">Maio</option>
+                <option value="5">Junho</option>
+                <option value="6">Julho</option>
+                <option value="7">Agosto</option>
+                <option value="8">Setembro</option>
+                <option value="9">Outubro</option>
+                <option value="10">Novembro</option>
+                <option value="11">Dezembro</option>
+              </select>
+            </div>
+            <div class="field calendar-field">
+              <label for="calendarYearSelect">Ano</label>
+              <select id="calendarYearSelect" class="hp-calendar-select"></select>
+            </div>
+          </div>
+          <div class="calendar-header">
+            <button id="prevMonthBtn" type="button" class="calendar-nav">◀</button>
+            <strong id="calendarTitle">--</strong>
+            <button id="nextMonthBtn" type="button" class="calendar-nav">▶</button>
+          </div>
+          <div class="calendar-weekdays">
+            <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+        </section>
+
+        <section class="tables-wrap glass-card">
+          <div class="table-col">
+            <h2>Dia ☀️</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Planeta</th>
+                  <th>Início</th>
+                  <th>Fim</th>
+                </tr>
+              </thead>
+              <tbody id="dayTableBody"></tbody>
+            </table>
+          </div>
+          <div class="table-col">
+            <h2>Noite 🌙</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Planeta</th>
+                  <th>Início</th>
+                  <th>Fim</th>
+                </tr>
+              </thead>
+              <tbody id="nightTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="lunar-section glass-card">
+          <button id="lunarToggleBtn" class="legend-toggle" type="button" aria-expanded="false">
+            <span>Fases Lunares do Mês</span>
+            <span id="lunarChevron" aria-hidden="true">▾</span>
+          </button>
+          <p id="lunarMonthLabel" class="lunar-month-label hidden">--</p>
+          <div id="lunarPhasesGrid" class="lunar-phases-grid hidden"></div>
+        </section>
+
+        <section class="legend glass-card">
+          <button id="legendToggleBtn" class="legend-toggle" type="button" aria-expanded="false">
+            <span>Legenda Planetária</span>
+            <span id="legendChevron" aria-hidden="true">▾</span>
+          </button>
+          <div id="legendGrid" class="legend-grid hidden"></div>
+        </section>
+        <p id="errorMsg" class="error"></p>
+
+        <section class="hp-footer-actions glass-card">
+          <button id="saveScreenshotBtn" type="button" class="hp-save-btn">Guardar informação</button>
+          <p class="hp-footer-hint">
+            Descarrega uma imagem PNG com o conteúdo visível; as secções de fases lunares e legenda planetária são
+            mostradas temporariamente na captura, se estiverem fechadas.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <style>
+      body.hp-page {
+        margin: 0;
+        min-height: 100vh;
+        position: relative;
+        isolation: isolate;
+        background-color: #eef2f8;
+        transition: background-color 0.4s ease;
+      }
+
+      body.hp-page::before {
+        content: "";
+        position: fixed;
+        inset: -12%;
+        z-index: -2;
+        pointer-events: none;
+        will-change: transform, filter;
+        opacity: 1;
+        background:
+          radial-gradient(ellipse 125% 85% at 12% 18%, rgba(251, 247, 255, 0.98), transparent 55%),
+          radial-gradient(ellipse 110% 95% at 88% 22%, rgba(243, 248, 255, 0.95), transparent 50%),
+          radial-gradient(ellipse 100% 110% at 48% 88%, rgba(246, 255, 249, 0.92), transparent 52%),
+          radial-gradient(ellipse 75% 75% at 72% 68%, rgba(126, 133, 255, 0.26), transparent 42%),
+          radial-gradient(ellipse 85% 70% at 28% 58%, rgba(117, 199, 223, 0.22), transparent 46%),
+          radial-gradient(ellipse 90% 80% at 55% 40%, rgba(127, 211, 173, 0.2), transparent 44%),
+          linear-gradient(168deg, #fbf7ff 0%, #f3f8ff 42%, #f6fff9 100%);
+        animation: hp-cloud-flow 22s linear infinite;
+      }
+
+      body.hp-dark.hp-page {
+        background-color: #0a0d14;
+      }
+
+      body.hp-dark.hp-page::before {
+        opacity: 1;
+        background:
+          radial-gradient(ellipse 125% 85% at 14% 20%, rgba(52, 64, 108, 0.72), transparent 52%),
+          radial-gradient(ellipse 110% 95% at 86% 24%, rgba(38, 50, 86, 0.68), transparent 48%),
+          radial-gradient(ellipse 100% 110% at 50% 86%, rgba(32, 44, 72, 0.65), transparent 50%),
+          radial-gradient(ellipse 75% 75% at 68% 66%, rgba(139, 147, 255, 0.22), transparent 40%),
+          radial-gradient(ellipse 85% 70% at 32% 56%, rgba(94, 196, 224, 0.16), transparent 44%),
+          radial-gradient(ellipse 90% 80% at 52% 42%, rgba(94, 228, 168, 0.12), transparent 42%),
+          linear-gradient(168deg, #12182a 0%, #0f1628 45%, #0d1422 100%);
+        animation: hp-cloud-flow 22s linear infinite;
+      }
+
+      @keyframes hp-cloud-flow {
+        0% {
+          transform: translate(0%, 0%) scale(1) rotate(0deg);
+          filter: saturate(1) brightness(1);
+        }
+        25% {
+          transform: translate(7%, -6%) scale(1.07) rotate(1.1deg);
+          filter: saturate(1.14) brightness(1.09);
+        }
+        50% {
+          transform: translate(-6%, 7%) scale(1.05) rotate(-0.9deg);
+          filter: saturate(1.18) brightness(1.12);
+        }
+        75% {
+          transform: translate(5%, 4%) scale(1.06) rotate(0.7deg);
+          filter: saturate(1.12) brightness(1.07);
+        }
+        100% {
+          transform: translate(0%, 0%) scale(1) rotate(0deg);
+          filter: saturate(1) brightness(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        body.hp-page::before,
+        #horas-planetarias-divi::before {
+          animation: none !important;
+        }
+      }
+
+      :root {
+        --hp-bg-1: #fbf7ff;
+        --hp-bg-2: #f3f8ff;
+        --hp-bg-3: #f6fff9;
+        --hp-ink: #253149;
+        --hp-muted: #68778a;
+        --hp-card: rgba(255, 255, 255, 0.8);
+        --hp-soft: rgba(255, 255, 255, 0.66);
+        --hp-border: rgba(145, 157, 171, 0.25);
+        --hp-shadow: 0 14px 34px rgba(55, 72, 96, 0.1);
+        --hp-accent: #7e85ff;
+        --hp-accent-2: #75c7df;
+        --hp-accent-3: #7fd3ad;
+      }
+
+      body.hp-dark #horas-planetarias-divi {
+        --hp-bg-1: #12182a;
+        --hp-bg-2: #0f1628;
+        --hp-bg-3: #0d1422;
+        --hp-ink: #e8ecf7;
+        --hp-muted: #94a3b8;
+        --hp-card: rgba(28, 35, 55, 0.88);
+        --hp-soft: rgba(22, 30, 48, 0.75);
+        --hp-border: rgba(148, 163, 184, 0.2);
+        --hp-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+        --hp-accent: #8b93ff;
+        --hp-accent-2: #5ec4e0;
+        --hp-accent-3: #5ee4a8;
+      }
+
+      body.hp-dark #horas-planetarias-divi .date-picker-btn,
+      body.hp-dark #horas-planetarias-divi .legend-toggle {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: var(--hp-border);
+        color: var(--hp-ink);
+      }
+
+      body.hp-dark #horas-planetarias-divi input,
+      body.hp-dark #horas-planetarias-divi select {
+        background: rgba(15, 22, 38, 0.92);
+        color: var(--hp-ink);
+        border-color: var(--hp-border);
+      }
+
+      body.hp-dark #horas-planetarias-divi .calendar-day {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: var(--hp-border);
+        color: var(--hp-ink);
+      }
+
+      body.hp-dark #horas-planetarias-divi .legend-card,
+      body.hp-dark #horas-planetarias-divi .lunar-phase-card {
+        background: rgba(22, 30, 48, 0.58);
+        border-color: var(--hp-border);
+      }
+
+      body.hp-dark #horas-planetarias-divi .legend-small,
+      body.hp-dark #horas-planetarias-divi .lunar-phase-range,
+      body.hp-dark #horas-planetarias-divi .lunar-month-label {
+        color: var(--hp-muted);
+      }
+
+      body.hp-dark #horas-planetarias-divi .current-row-day td {
+        color: #fbbf24;
+      }
+
+      body.hp-dark #horas-planetarias-divi .current-row-night td {
+        color: #93c5fd;
+      }
+
+      #horas-planetarias-divi .hero-toolbar {
+        margin-top: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      #horas-planetarias-divi button.hp-theme-toggle {
+        width: 52px;
+        min-width: 52px;
+        height: 52px;
+        min-height: 52px;
+        padding: 0;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #horas-planetarias-divi .hp-theme-glyph {
+        display: block;
+        flex-shrink: 0;
+      }
+
+      #horas-planetarias-divi .hp-theme-glyph--to-light,
+      #horas-planetarias-plugin .hp-theme-glyph--to-light {
+        display: none;
+      }
+
+      body.hp-dark #horas-planetarias-divi .hp-theme-glyph--to-dark,
+      body.hp-dark #horas-planetarias-plugin .hp-theme-glyph--to-dark {
+        display: none;
+      }
+
+      body.hp-dark #horas-planetarias-divi .hp-theme-glyph--to-light,
+      body.hp-dark #horas-planetarias-plugin .hp-theme-glyph--to-light {
+        display: block;
+      }
+
+      #horas-planetarias-divi button.hp-btn-secondary {
+        width: auto;
+        min-height: 48px;
+        padding: 10px 20px;
+        background: var(--hp-soft);
+        color: var(--hp-ink);
+        border: 1px solid var(--hp-border);
+        box-shadow: none;
+      }
+
+      #horas-planetarias-divi button.hp-btn-secondary:hover {
+        filter: brightness(1.03);
+        transform: translateY(-1px);
+      }
+
+      #horas-planetarias-divi .calendar-month-year-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      #horas-planetarias-divi .calendar-field label {
+        font-size: 0.82rem;
+      }
+
+      #horas-planetarias-divi .hp-footer-actions {
+        padding: clamp(16px, 2vw, 24px);
+        display: grid;
+        gap: 10px;
+        justify-items: center;
+        text-align: center;
+      }
+
+      #horas-planetarias-divi .hp-save-btn {
+        max-width: 440px;
+      }
+
+      #horas-planetarias-divi .hp-footer-hint {
+        margin: 0;
+        font-size: 0.86rem;
+        color: var(--hp-muted);
+        max-width: 520px;
+        line-height: 1.45;
+      }
+
+      #horas-planetarias-divi,
+      #horas-planetarias-plugin {
+        width: 100%;
+        color: var(--hp-ink);
+        font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+        position: relative;
+        isolation: isolate;
+        background: linear-gradient(
+          135deg,
+          rgba(251, 247, 255, 0.72),
+          rgba(243, 248, 255, 0.66),
+          rgba(246, 255, 249, 0.74)
+        );
+        border-radius: 28px;
+        overflow: hidden;
+      }
+
+      #horas-planetarias-divi::before,
+      #horas-planetarias-plugin::before {
+        content: "";
+        position: absolute;
+        inset: -8%;
+        z-index: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        opacity: 0.75;
+        background:
+          radial-gradient(ellipse 90% 70% at 20% 30%, rgba(126, 133, 255, 0.35), transparent 50%),
+          radial-gradient(ellipse 85% 75% at 85% 25%, rgba(117, 199, 223, 0.32), transparent 48%),
+          radial-gradient(ellipse 95% 80% at 55% 85%, rgba(127, 211, 173, 0.28), transparent 52%);
+        animation: hp-inner-mist 15s ease-in-out infinite;
+      }
+
+      @keyframes hp-inner-mist {
+        0%,
+        100% {
+          transform: translate(0%, 0%) scale(1) rotate(0deg);
+          opacity: 0.62;
+        }
+        33% {
+          transform: translate(6%, -5%) scale(1.12) rotate(2deg);
+          opacity: 0.88;
+        }
+        66% {
+          transform: translate(-7%, 6%) scale(1.08) rotate(-1.5deg);
+          opacity: 0.78;
+        }
+      }
+
+      body.hp-dark #horas-planetarias-divi,
+      body.hp-dark #horas-planetarias-plugin {
+        background: linear-gradient(
+          135deg,
+          rgba(18, 24, 42, 0.82),
+          rgba(15, 22, 40, 0.78),
+          rgba(13, 20, 34, 0.84)
+        );
+      }
+
+      body.hp-dark #horas-planetarias-divi::before,
+      body.hp-dark #horas-planetarias-plugin::before {
+        opacity: 0.85;
+        background:
+          radial-gradient(ellipse 90% 70% at 22% 28%, rgba(139, 147, 255, 0.28), transparent 48%),
+          radial-gradient(ellipse 85% 75% at 82% 30%, rgba(94, 196, 224, 0.22), transparent 46%),
+          radial-gradient(ellipse 95% 80% at 50% 88%, rgba(94, 228, 168, 0.14), transparent 50%);
+        animation: hp-inner-mist 15s ease-in-out infinite;
+      }
+
+      #horas-planetarias-divi *,
+      #horas-planetarias-plugin * {
+        box-sizing: border-box;
+      }
+
+      #horas-planetarias-divi .app-shell,
+      #horas-planetarias-plugin .app-shell {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 1240px);
+        margin: 0 auto;
+        padding: clamp(16px, 3vw, 40px);
+        display: grid;
+        gap: clamp(18px, 2vw, 28px);
+      }
+
+      #horas-planetarias-divi .hero,
+      #horas-planetarias-plugin .hero {
+        text-align: center;
+        padding: clamp(8px, 1.4vw, 18px) 0 4px;
+      }
+
+      #horas-planetarias-divi .hero h1,
+      #horas-planetarias-plugin .hero h1 {
+        margin: 0;
+        color: var(--hp-ink);
+        font-size: clamp(2rem, 4vw, 3.05rem);
+        line-height: 1.05;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      #horas-planetarias-divi .subtitle,
+      #horas-planetarias-plugin .subtitle {
+        max-width: 760px;
+        margin: 10px auto 0;
+        color: var(--hp-muted);
+        font-size: clamp(0.98rem, 1.4vw, 1.16rem);
+        line-height: 1.5;
+      }
+
+      #horas-planetarias-divi .glass-card,
+      #horas-planetarias-plugin .glass-card {
+        background: var(--hp-card);
+        border: 1px solid var(--hp-border);
+        border-radius: clamp(18px, 2vw, 26px);
+        box-shadow: var(--hp-shadow);
+        backdrop-filter: blur(14px);
+      }
+
+      #horas-planetarias-divi .controls,
+      #horas-planetarias-plugin .controls {
+        padding: clamp(18px, 2.2vw, 30px);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+        gap: 20px 24px;
+        align-items: end;
+      }
+
+      #horas-planetarias-divi .field,
+      #horas-planetarias-plugin .field {
+        display: grid;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      #horas-planetarias-divi label,
+      #horas-planetarias-plugin label {
+        font-size: 0.87rem;
+        line-height: 1.25;
+        color: var(--hp-muted);
+        font-weight: 650;
+      }
+
+      #horas-planetarias-divi input,
+      #horas-planetarias-divi select,
+      #horas-planetarias-divi button,
+      #horas-planetarias-plugin input,
+      #horas-planetarias-plugin select,
+      #horas-planetarias-plugin button {
+        width: 100%;
+        max-width: 100%;
+        min-height: 50px;
+        border-radius: 14px;
+        border: 1px solid rgba(128, 144, 166, 0.32);
+        padding: 12px 14px;
+        font-size: 0.96rem;
+        line-height: 1.25;
+      }
+
+      #horas-planetarias-divi input,
+      #horas-planetarias-divi select,
+      #horas-planetarias-plugin input,
+      #horas-planetarias-plugin select {
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--hp-ink);
+      }
+
+      #horas-planetarias-divi button,
+      #horas-planetarias-plugin button {
+        cursor: pointer;
+        border: none;
+        font-weight: 750;
+        color: #fff;
+        background: linear-gradient(135deg, var(--hp-accent), var(--hp-accent-2), var(--hp-accent-3));
+        box-shadow: 0 8px 18px rgba(80, 103, 135, 0.16);
+        transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      #horas-planetarias-divi button:hover,
+      #horas-planetarias-plugin button:hover {
+        filter: brightness(1.04);
+        transform: translateY(-1px);
+      }
+
+      #horas-planetarias-divi #refreshBtn,
+      #horas-planetarias-plugin #refreshBtn {
+        min-width: 0;
+        justify-self: stretch;
+      }
+
+      #horas-planetarias-divi .status,
+      #horas-planetarias-plugin .status {
+        padding: clamp(16px, 2vw, 24px);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+        gap: 16px;
+      }
+
+      #horas-planetarias-divi .status-item,
+      #horas-planetarias-plugin .status-item {
+        min-width: 0;
+        background: var(--hp-soft);
+        border: 1px solid rgba(220, 228, 238, 0.75);
+        border-radius: 18px;
+        padding: 16px;
+        display: grid;
+        gap: 8px;
+      }
+
+      #horas-planetarias-divi .status-item .label,
+      #horas-planetarias-plugin .status-item .label {
+        color: var(--hp-muted);
+        font-size: 0.84rem;
+      }
+
+      #horas-planetarias-divi .status-item strong,
+      #horas-planetarias-plugin .status-item strong {
+        font-size: clamp(1.1rem, 2vw, 1.35rem);
+        overflow-wrap: anywhere;
+      }
+
+      #horas-planetarias-divi .date-actions,
+      #horas-planetarias-plugin .date-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+      }
+
+      #horas-planetarias-divi .date-picker-btn,
+      #horas-planetarias-plugin .date-picker-btn,
+      #horas-planetarias-divi .legend-toggle,
+      #horas-planetarias-plugin .legend-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(145, 157, 171, 0.3);
+        color: var(--hp-ink);
+        box-shadow: none;
+        font-weight: 650;
+      }
+
+      #horas-planetarias-divi .today-btn,
+      #horas-planetarias-plugin .today-btn {
+        width: auto;
+        min-width: 92px;
+        padding-inline: 16px;
+      }
+
+      #horas-planetarias-divi .calendar-panel,
+      #horas-planetarias-plugin .calendar-panel {
+        padding: clamp(16px, 2vw, 24px);
+        width: min(100%, 620px);
+        margin: 0 auto;
+      }
+
+      #horas-planetarias-divi .calendar-header,
+      #horas-planetarias-plugin .calendar-header {
+        display: grid;
+        grid-template-columns: 44px 1fr 44px;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        text-align: center;
+      }
+
+      #horas-planetarias-divi .calendar-nav,
+      #horas-planetarias-plugin .calendar-nav {
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+      }
+
+      #horas-planetarias-divi .calendar-weekdays,
+      #horas-planetarias-plugin .calendar-weekdays,
+      #horas-planetarias-divi .calendar-grid,
+      #horas-planetarias-plugin .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+      }
+
+      #horas-planetarias-divi .calendar-weekdays,
+      #horas-planetarias-plugin .calendar-weekdays {
+        margin-bottom: 8px;
+        color: var(--hp-muted);
+        font-size: 0.84rem;
+        text-align: center;
+      }
+
+      #horas-planetarias-divi .calendar-grid,
+      #horas-planetarias-plugin .calendar-grid {
+        gap: 8px;
+      }
+
+      #horas-planetarias-divi .calendar-day,
+      #horas-planetarias-plugin .calendar-day {
+        min-height: 42px;
+        padding: 7px 4px;
+        border-radius: 12px;
+        color: var(--hp-ink);
+        background: rgba(255, 255, 255, 0.84);
+        border: 1px solid rgba(145, 157, 171, 0.22);
+        box-shadow: none;
+      }
+
+      #horas-planetarias-divi .calendar-day.muted,
+      #horas-planetarias-plugin .calendar-day.muted {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      #horas-planetarias-divi .calendar-day.selected,
+      #horas-planetarias-plugin .calendar-day.selected {
+        background: rgba(126, 133, 255, 0.86);
+        color: #fff;
+      }
+
+      #horas-planetarias-divi .tables-wrap,
+      #horas-planetarias-plugin .tables-wrap {
+        padding: clamp(16px, 2vw, 24px);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+        gap: 20px;
+      }
+
+      #horas-planetarias-divi .table-col,
+      #horas-planetarias-plugin .table-col {
+        min-width: 0;
+        overflow-x: auto;
+        background: var(--hp-soft);
+        border-radius: 20px;
+        border: 1px solid rgba(225, 231, 238, 0.8);
+        padding: clamp(12px, 1.4vw, 18px);
+      }
+
+      #horas-planetarias-divi .table-col h2,
+      #horas-planetarias-plugin .table-col h2 {
+        margin: 0 0 14px;
+        font-size: 1.15rem;
+        color: var(--hp-ink);
+      }
+
+      #horas-planetarias-divi table,
+      #horas-planetarias-plugin table {
+        width: 100%;
+        min-width: 470px;
+        border-collapse: collapse;
+      }
+
+      #horas-planetarias-divi th,
+      #horas-planetarias-divi td,
+      #horas-planetarias-plugin th,
+      #horas-planetarias-plugin td {
+        text-align: left;
+        font-size: 0.92rem;
+        padding: 11px 9px;
+        border-bottom: 1px solid rgba(193, 206, 220, 0.35);
+        white-space: nowrap;
+      }
+
+      #horas-planetarias-divi th,
+      #horas-planetarias-plugin th {
+        color: var(--hp-muted);
+        font-weight: 750;
+      }
+
+      #horas-planetarias-divi tr:last-child td,
+      #horas-planetarias-plugin tr:last-child td {
+        border-bottom: none;
+      }
+
+      #horas-planetarias-divi .planet,
+      #horas-planetarias-plugin .planet {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      #horas-planetarias-divi .planet-symbol,
+      #horas-planetarias-plugin .planet-symbol {
+        font-size: 1.08rem;
+        font-weight: 800;
+      }
+
+      #horas-planetarias-divi .time-strong,
+      #horas-planetarias-plugin .time-strong {
+        font-weight: 750;
+      }
+
+      #horas-planetarias-divi .current-row td,
+      #horas-planetarias-plugin .current-row td {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+      }
+
+      #horas-planetarias-divi .current-row-day td,
+      #horas-planetarias-plugin .current-row-day td {
+        color: #c17800;
+      }
+
+      #horas-planetarias-divi .current-row-night td,
+      #horas-planetarias-plugin .current-row-night td {
+        color: #173b8f;
+      }
+
+      #horas-planetarias-divi .lunar-section,
+      #horas-planetarias-divi .legend,
+      #horas-planetarias-plugin .lunar-section,
+      #horas-planetarias-plugin .legend {
+        padding: clamp(14px, 1.8vw, 20px);
+      }
+
+      #horas-planetarias-divi .legend-toggle,
+      #horas-planetarias-plugin .legend-toggle {
+        width: 100%;
+        min-height: 52px;
+      }
+
+      #horas-planetarias-divi .legend-grid,
+      #horas-planetarias-plugin .legend-grid,
+      #horas-planetarias-divi .lunar-phases-grid,
+      #horas-planetarias-plugin .lunar-phases-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      #horas-planetarias-divi .legend-card,
+      #horas-planetarias-plugin .legend-card,
+      #horas-planetarias-divi .lunar-phase-card,
+      #horas-planetarias-plugin .lunar-phase-card {
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(225, 231, 238, 0.9);
+        border-radius: 16px;
+        padding: 14px;
+      }
+
+      #horas-planetarias-divi .legend-head,
+      #horas-planetarias-plugin .legend-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 750;
+      }
+
+      #horas-planetarias-divi .legend-small,
+      #horas-planetarias-plugin .legend-small,
+      #horas-planetarias-divi .lunar-phase-range,
+      #horas-planetarias-plugin .lunar-phase-range,
+      #horas-planetarias-divi .lunar-month-label,
+      #horas-planetarias-plugin .lunar-month-label {
+        color: #3d4f61;
+        font-size: 0.9rem;
+      }
+
+      #horas-planetarias-divi .lunar-phase-title,
+      #horas-planetarias-plugin .lunar-phase-title {
+        margin: 0;
+        font-weight: 750;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      #horas-planetarias-divi .error,
+      #horas-planetarias-plugin .error {
+        color: #d1497a;
+        min-height: 1.2rem;
+        margin: 0;
+      }
+
+      #horas-planetarias-divi .hidden,
+      #horas-planetarias-plugin .hidden,
+      #horas-planetarias-divi .legend-grid.hidden,
+      #horas-planetarias-plugin .legend-grid.hidden,
+      #horas-planetarias-divi .lunar-phases-grid.hidden,
+      #horas-planetarias-plugin .lunar-phases-grid.hidden {
+        display: none;
+      }
+
+      @media (min-width: 1024px) {
+        #horas-planetarias-divi .controls,
+        #horas-planetarias-plugin .controls {
+          grid-template-columns: 1.25fr 0.8fr 0.8fr 1.05fr 0.75fr;
+        }
+      }
+
+      @media (max-width: 780px) {
+        #horas-planetarias-divi,
+        #horas-planetarias-plugin {
+          border-radius: 18px;
+        }
+
+        #horas-planetarias-divi .app-shell,
+        #horas-planetarias-plugin .app-shell {
+          padding: 16px;
+        }
+
+        #horas-planetarias-divi .controls,
+        #horas-planetarias-plugin .controls {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+
+        #horas-planetarias-divi .date-actions,
+        #horas-planetarias-plugin .date-actions {
+          grid-template-columns: 1fr;
+        }
+
+        #horas-planetarias-divi .today-btn,
+        #horas-planetarias-plugin .today-btn {
+          width: 100%;
+        }
+
+        #horas-planetarias-divi table,
+        #horas-planetarias-plugin table {
+          min-width: 520px;
+        }
+
+        #horas-planetarias-divi .calendar-month-year-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 420px) {
+        #horas-planetarias-divi .app-shell,
+        #horas-planetarias-plugin .app-shell {
+          padding: 12px;
+        }
+
+        #horas-planetarias-divi .hero h1,
+        #horas-planetarias-plugin .hero h1 {
+          font-size: 1.8rem;
+        }
+
+        #horas-planetarias-divi input,
+        #horas-planetarias-divi select,
+        #horas-planetarias-divi button,
+        #horas-planetarias-plugin input,
+        #horas-planetarias-plugin select,
+        #horas-planetarias-plugin button {
+          min-height: 48px;
+        }
+      }
+    </style>
+
+    <script>
+      "use strict";
+
+      const CHALDEAN = ["Saturn", "Jupiter", "Mars", "Sun", "Venus", "Mercury", "Moon"];
+      const WEEKDAY_RULER = { 0: "Sun", 1: "Moon", 2: "Mars", 3: "Mercury", 4: "Jupiter", 5: "Venus", 6: "Saturn" };
+      const PLANET_SYMBOL = {
+        Sun: "☉",
+        Moon: "☽",
+        Mercury: "☿",
+        Venus: "♀",
+        Mars: "♂",
+        Jupiter: "♃",
+        Saturn: "♄",
+      };
+      const PLANET_PT = {
+        Sun: "Sol",
+        Moon: "Lua",
+        Mercury: "Mercúrio",
+        Venus: "Vénus",
+        Mars: "Marte",
+        Jupiter: "Júpiter",
+        Saturn: "Saturno",
+      };
+      const LEGEND_PLANETS_ORDER = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
+      const MOON_PHASE_NAMES_PT = [
+        "Lua Nova",
+        "Lua Crescente",
+        "Quarto Crescente",
+        "Lua Gibosa Crescente",
+        "Lua Cheia",
+        "Lua Gibosa Minguante",
+        "Quarto Minguante",
+        "Lua Minguante",
+      ];
+      const PRIMARY_MOON_PHASE_ORDER = ["Lua Nova", "Quarto Crescente", "Lua Cheia", "Quarto Minguante"];
+      const MOON_PHASE_ICON = {
+        "Lua Nova": "🌑",
+        "Lua Crescente": "🌒",
+        "Quarto Crescente": "🌓",
+        "Lua Gibosa Crescente": "🌔",
+        "Lua Cheia": "🌕",
+        "Lua Gibosa Minguante": "🌖",
+        "Quarto Minguante": "🌗",
+        "Lua Minguante": "🌘",
+      };
+
+      const dayTableBody = document.getElementById("dayTableBody");
+      const nightTableBody = document.getElementById("nightTableBody");
+      const nowTimeEl = document.getElementById("nowTime");
+      const currentDateEl = document.getElementById("currentDate");
+      const datePickerBtn = document.getElementById("datePickerBtn");
+      const todayBtn = document.getElementById("todayBtn");
+      const currentRulerEl = document.getElementById("currentRuler");
+      const errorMsgEl = document.getElementById("errorMsg");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const locationSelect = document.getElementById("locationSelect");
+      const latInput = document.getElementById("lat");
+      const lngInput = document.getElementById("lng");
+      const tzInput = document.getElementById("tz");
+      const calendarPanel = document.getElementById("calendarPanel");
+      const calendarTitle = document.getElementById("calendarTitle");
+      const calendarGrid = document.getElementById("calendarGrid");
+      const prevMonthBtn = document.getElementById("prevMonthBtn");
+      const nextMonthBtn = document.getElementById("nextMonthBtn");
+      const legendGrid = document.getElementById("legendGrid");
+      const legendToggleBtn = document.getElementById("legendToggleBtn");
+      const lunarToggleBtn = document.getElementById("lunarToggleBtn");
+      const lunarMonthLabel = document.getElementById("lunarMonthLabel");
+      const lunarPhasesGrid = document.getElementById("lunarPhasesGrid");
+      const calendarMonthSelect = document.getElementById("calendarMonthSelect");
+      const calendarYearSelect = document.getElementById("calendarYearSelect");
+      const darkModeToggle = document.getElementById("darkModeToggle");
+      const saveScreenshotBtn = document.getElementById("saveScreenshotBtn");
+
+      const DARK_STORAGE_KEY = "hp-planetarias-dark";
+
+      let currentHours = [];
+      let currentTimezone = tzInput.value;
+      let selectedDateStr = null;
+      let calendarMonthCursor = null;
+      const PORTUGAL_LOCATIONS = {
+        lisboa: { label: "Lisboa", lat: 38.7223, lng: -9.1393, tz: "Europe/Lisbon" },
+        porto: { label: "Porto", lat: 41.1579, lng: -8.6291, tz: "Europe/Lisbon" },
+        braga: { label: "Braga", lat: 41.5454, lng: -8.4265, tz: "Europe/Lisbon" },
+        coimbra: { label: "Coimbra", lat: 40.2033, lng: -8.4103, tz: "Europe/Lisbon" },
+        aveiro: { label: "Aveiro", lat: 40.6405, lng: -8.6538, tz: "Europe/Lisbon" },
+        faro: { label: "Faro", lat: 37.0194, lng: -7.9304, tz: "Europe/Lisbon" },
+        setubal: { label: "Setúbal", lat: 38.5244, lng: -8.8882, tz: "Europe/Lisbon" },
+        evora: { label: "Évora", lat: 38.5714, lng: -7.9135, tz: "Europe/Lisbon" },
+        viseu: { label: "Viseu", lat: 40.661, lng: -7.9097, tz: "Europe/Lisbon" },
+        guarda: { label: "Guarda", lat: 40.5373, lng: -7.2677, tz: "Europe/Lisbon" },
+        leiria: { label: "Leiria", lat: 39.7436, lng: -8.8071, tz: "Europe/Lisbon" },
+        castelo_branco: { label: "Castelo Branco", lat: 39.8222, lng: -7.4909, tz: "Europe/Lisbon" },
+        viana_do_castelo: { label: "Viana do Castelo", lat: 41.6918, lng: -8.8344, tz: "Europe/Lisbon" },
+        vila_real: { label: "Vila Real", lat: 41.3006, lng: -7.7441, tz: "Europe/Lisbon" },
+        ponta_delgada: { label: "Ponta Delgada", lat: 37.7412, lng: -25.6756, tz: "Atlantic/Azores" },
+        funchal: { label: "Funchal", lat: 32.6669, lng: -16.9241, tz: "Atlantic/Madeira" },
+      };
+      const PLANET_LEGEND = {
+        Sun: {
+          favorable: "Visibilidade, liderança, reconhecimento, decisões públicas e inícios com autoridade.",
+          unfavorable: "Evitar submissão excessiva, tarefas ocultas e negociações em que tenha de ceder.",
+        },
+        Moon: {
+          favorable: "Cuidado, família, intuição, rotina, nutrição e ajustes emocionais.",
+          unfavorable: "Evitar decisões frias de longo prazo e confrontos de ego.",
+        },
+        Mercury: {
+          favorable: "Estudo, escrita, contratos, comércio, reuniões e organização mental.",
+          unfavorable: "Evitar promessas impulsivas e multitarefa excessiva.",
+        },
+        Venus: {
+          favorable: "Relacionamentos, arte, conciliação, beleza, prazer e diplomacia.",
+          unfavorable: "Evitar discussões agressivas, rupturas bruscas e pressa a exigir resultados.",
+        },
+        Mars: {
+          favorable: "Ação, coragem, treino, iniciativa, competência e cortar o que atrasa.",
+          unfavorable: "Evitar impulsividade, conflitos e assinaturas sob a influência da raiva.",
+        },
+        Jupiter: {
+          favorable: "Expansão, estudos superiores, fé, crescimento financeiro e mentoria.",
+          unfavorable: "Evitar exageros, promessas amplas sem fundamento e gastos por entusiasmo.",
+        },
+        Saturn: {
+          favorable: "Disciplina, estrutura, responsabilidade, foco, planeamento e consolidação.",
+          unfavorable: "Evitar rigidez extrema, pessimismo e isolamento improdutivo.",
+        },
+      };
+
+      function toRadians(deg) {
+        return (deg * Math.PI) / 180;
+      }
+
+      function toDegrees(rad) {
+        return (rad * 180) / Math.PI;
+      }
+
+      function normalizeDegrees(value) {
+        let out = value % 360;
+        if (out < 0) out += 360;
+        return out;
+      }
+
+      function dayOfYearUTC(date) {
+        const start = Date.UTC(date.getUTCFullYear(), 0, 0);
+        return Math.floor((date.getTime() - start) / 86400000);
+      }
+
+      function computeSunTimeUtc(dateUtcMidnight, lat, lng, isSunrise) {
+        const zenith = 90.833;
+        const N = dayOfYearUTC(dateUtcMidnight);
+        const lngHour = lng / 15;
+        const t = N + ((isSunrise ? 6 : 18) - lngHour) / 24;
+        const M = 0.9856 * t - 3.289;
+        const L = normalizeDegrees(M + 1.916 * Math.sin(toRadians(M)) + 0.02 * Math.sin(toRadians(2 * M)) + 282.634);
+        let RA = normalizeDegrees(toDegrees(Math.atan(0.91764 * Math.tan(toRadians(L)))));
+        const Lquadrant = Math.floor(L / 90) * 90;
+        const RAquadrant = Math.floor(RA / 90) * 90;
+        RA = (RA + Lquadrant - RAquadrant) / 15;
+
+        const sinDec = 0.39782 * Math.sin(toRadians(L));
+        const cosDec = Math.cos(Math.asin(sinDec));
+        const cosH = (Math.cos(toRadians(zenith)) - sinDec * Math.sin(toRadians(lat))) / (cosDec * Math.cos(toRadians(lat)));
+        if (cosH > 1 || cosH < -1) return null;
+
+        let H = isSunrise ? 360 - toDegrees(Math.acos(cosH)) : toDegrees(Math.acos(cosH));
+        H /= 15;
+        const T = H + RA - 0.06571 * t - 6.622;
+        let UT = T - lngHour;
+        while (UT < 0) UT += 24;
+        while (UT >= 24) UT -= 24;
+        return new Date(dateUtcMidnight.getTime() + Math.round(UT * 3600000));
+      }
+
+      function localWeekdayAt(date, tz) {
+        const weekday = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(date);
+        return { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[weekday];
+      }
+
+      function buildPlanetaryHours(sunriseUtc, sunsetUtc, nextSunriseUtc, weekdayIndex) {
+        const dayLength = (sunsetUtc.getTime() - sunriseUtc.getTime()) / 12;
+        const nightLength = (nextSunriseUtc.getTime() - sunsetUtc.getTime()) / 12;
+        const startIdx = CHALDEAN.indexOf(WEEKDAY_RULER[weekdayIndex]);
+        const rows = [];
+
+        for (let i = 0; i < 24; i += 1) {
+          const period = i < 12 ? "day" : "night";
+          const duration = period === "day" ? dayLength : nightLength;
+          const startUtc =
+            period === "day"
+              ? new Date(sunriseUtc.getTime() + i * duration)
+              : new Date(sunsetUtc.getTime() + (i - 12) * duration);
+          const endUtc = new Date(startUtc.getTime() + duration);
+          rows.push({
+            hour: i + 1,
+            period,
+            planet: CHALDEAN[(startIdx + i) % CHALDEAN.length],
+            startUtc,
+            endUtc,
+          });
+        }
+        return rows;
+      }
+
+      function formatDateTimePartsInTz(dateUtc, tz) {
+        const parts = new Intl.DateTimeFormat("pt-PT", {
+          timeZone: tz,
+          hour12: false,
+          year: "2-digit",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        }).formatToParts(dateUtc);
+        const map = {};
+        for (const p of parts) {
+          if (p.type !== "literal") map[p.type] = p.value;
+        }
+        return {
+          date: `${map.day}/${map.month}/${map.year}`,
+          time: `${map.hour}:${map.minute}`,
+        };
+      }
+
+      function getTodayDateInTimezone(tz) {
+        const dtf = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" });
+        const parts = dtf.formatToParts(new Date());
+        const map = {};
+        parts.forEach((p) => (map[p.type] = p.value));
+        return `${map.year}-${map.month}-${map.day}`;
+      }
+
+      function parseDate(dateStr) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+        if (!m) throw new Error("Data inválida.");
+        return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 0, 0, 0));
+      }
+
+      function formatCalendarTitle(dateObj, tz) {
+        return new Intl.DateTimeFormat("pt-PT", {
+          timeZone: tz,
+          month: "long",
+          year: "numeric",
+        }).format(dateObj);
+      }
+
+      function formatDateForLabel(dateStr, tz) {
+        const base = parseDate(dateStr);
+        const date = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), 12, 0, 0));
+        return new Intl.DateTimeFormat("pt-PT", {
+          timeZone: tz,
+          weekday: "long",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(date);
+      }
+
+      function toDateStr(year, monthZeroBased, day) {
+        const month = String(monthZeroBased + 1).padStart(2, "0");
+        return `${year}-${month}-${String(day).padStart(2, "0")}`;
+      }
+
+      function toJulianDay(date) {
+        return date.getTime() / 86400000 + 2440587.5;
+      }
+
+      function getMoonAgeInDays(dateUtcNoon) {
+        const synodicMonth = 29.530588853;
+        const knownNewMoonJd = 2451550.1;
+        const jd = toJulianDay(dateUtcNoon);
+        const age = (jd - knownNewMoonJd) % synodicMonth;
+        return age < 0 ? age + synodicMonth : age;
+      }
+
+      function getMoonPhaseIndex(ageDays) {
+        const normalized = ageDays / 29.530588853;
+        return Math.floor(((normalized * 8) + 0.5) % 8);
+      }
+
+      function getMonthLunarPhases(year, monthZeroBased) {
+        const daysInMonth = new Date(Date.UTC(year, monthZeroBased + 1, 0)).getUTCDate();
+        const entries = [];
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const noonUtc = new Date(Date.UTC(year, monthZeroBased, day, 12, 0, 0));
+          const age = getMoonAgeInDays(noonUtc);
+          const phaseIdx = getMoonPhaseIndex(age);
+          entries.push({ day, phaseIdx });
+        }
+
+        if (entries.length === 0) return [];
+
+        const ranges = [];
+        let current = { phaseIdx: entries[0].phaseIdx, startDay: entries[0].day, endDay: entries[0].day };
+
+        for (let i = 1; i < entries.length; i += 1) {
+          const item = entries[i];
+          if (item.phaseIdx === current.phaseIdx) {
+            current.endDay = item.day;
+            continue;
+          }
+          ranges.push(current);
+          current = { phaseIdx: item.phaseIdx, startDay: item.day, endDay: item.day };
+        }
+        ranges.push(current);
+
+        return ranges.map((r) => ({
+          phase: MOON_PHASE_NAMES_PT[r.phaseIdx],
+          startDay: r.startDay,
+          endDay: r.endDay,
+        }));
+      }
+
+      function formatMonthLabel(year, monthZeroBased, tz) {
+        return new Intl.DateTimeFormat("pt-PT", { timeZone: tz, month: "long", year: "numeric" }).format(
+          new Date(Date.UTC(year, monthZeroBased, 15, 12, 0, 0)),
+        );
+      }
+
+      function renderLunarPhases(dateStr, tz) {
+        const baseDate = parseDate(dateStr);
+        const year = baseDate.getUTCFullYear();
+        const month = baseDate.getUTCMonth();
+        const monthLabel = String(month + 1).padStart(2, "0");
+        const phases = getMonthLunarPhases(year, month)
+          .filter((phase) => PRIMARY_MOON_PHASE_ORDER.includes(phase.phase))
+          .sort((a, b) => a.startDay - b.startDay || a.endDay - b.endDay);
+
+        lunarMonthLabel.textContent = formatMonthLabel(year, month, tz);
+        lunarPhasesGrid.innerHTML = "";
+
+        for (const phase of phases) {
+          const card = document.createElement("article");
+          card.className = "lunar-phase-card";
+          const startLabel = `${String(phase.startDay).padStart(2, "0")}/${monthLabel}`;
+          const endLabel = `${String(phase.endDay).padStart(2, "0")}/${monthLabel}`;
+          const rangeLabel =
+            phase.startDay === phase.endDay ? `Dia ${startLabel}` : `De ${startLabel} até ${endLabel}`;
+          const icon = MOON_PHASE_ICON[phase.phase] || "🌙";
+          card.innerHTML = `
+      <p class="lunar-phase-title"><span>${icon}</span><span>${phase.phase}</span></p>
+      <p class="lunar-phase-range">${rangeLabel}</p>
+    `;
+          lunarPhasesGrid.appendChild(card);
+        }
+      }
+
+      function renderLegend() {
+        legendGrid.innerHTML = "";
+        for (const planet of LEGEND_PLANETS_ORDER) {
+          const info = PLANET_LEGEND[planet];
+          const label = PLANET_PT[planet] || planet;
+          const card = document.createElement("article");
+          card.className = "legend-card";
+          card.innerHTML = `
+      <div class="legend-head">
+        <span class="planet-symbol">${PLANET_SYMBOL[planet] || "✦"}</span>
+        <span>${label}</span>
+      </div>
+      <p class="legend-small"><strong>Mais favorável:</strong> ${info.favorable}</p>
+      <p class="legend-small"><strong>Menos favorável:</strong> ${info.unfavorable}</p>
+    `;
+          legendGrid.appendChild(card);
+        }
+      }
+
+      function initCalendarYearOptions() {
+        if (calendarYearSelect.options.length > 0) return;
+        for (let y = 1900; y <= 2100; y += 1) {
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.textContent = String(y);
+          calendarYearSelect.appendChild(opt);
+        }
+      }
+
+      function syncCalendarMonthYearSelectors() {
+        if (!calendarMonthCursor) return;
+        initCalendarYearOptions();
+        const y = calendarMonthCursor.getUTCFullYear();
+        const m = calendarMonthCursor.getUTCMonth();
+        calendarMonthSelect.value = String(m);
+        calendarYearSelect.value = String(y);
+      }
+
+      function onCalendarMonthYearChange() {
+        const y = Number(calendarYearSelect.value);
+        const m = Number(calendarMonthSelect.value);
+        if (!Number.isFinite(y) || !Number.isFinite(m)) return;
+        calendarMonthCursor = new Date(Date.UTC(y, m, 1));
+        renderCalendar();
+      }
+
+      function renderCalendar() {
+        const tz = currentTimezone || tzInput.value.trim();
+        const activeDateStr = selectedDateStr || getTodayDateInTimezone(tz);
+        const activeDate = parseDate(activeDateStr);
+        if (!calendarMonthCursor) {
+          calendarMonthCursor = new Date(Date.UTC(activeDate.getUTCFullYear(), activeDate.getUTCMonth(), 1));
+        }
+
+        const year = calendarMonthCursor.getUTCFullYear();
+        const month = calendarMonthCursor.getUTCMonth();
+        const firstOfMonth = new Date(Date.UTC(year, month, 1));
+        const jsWeekday = firstOfMonth.getUTCDay();
+        const mondayBasedOffset = (jsWeekday + 6) % 7;
+        const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+
+        calendarTitle.textContent = formatCalendarTitle(firstOfMonth, tz);
+        syncCalendarMonthYearSelectors();
+        calendarGrid.innerHTML = "";
+
+        for (let i = 0; i < mondayBasedOffset; i += 1) {
+          const filler = document.createElement("button");
+          filler.type = "button";
+          filler.className = "calendar-day muted";
+          filler.disabled = true;
+          filler.textContent = "";
+          calendarGrid.appendChild(filler);
+        }
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const dateStr = toDateStr(year, month, day);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "calendar-day";
+          if (dateStr === activeDateStr) btn.classList.add("selected");
+          btn.textContent = String(day);
+          btn.addEventListener("click", () => {
+            selectedDateStr = dateStr;
+            currentDateEl.textContent = formatDateForLabel(selectedDateStr, currentTimezone);
+            calendarPanel.classList.add("hidden");
+            rebuild();
+          });
+          calendarGrid.appendChild(btn);
+        }
+      }
+
+      function planetCell(planet) {
+        const symbol = PLANET_SYMBOL[planet] || "✦";
+        const label = PLANET_PT[planet] || planet;
+        return `<span class="planet"><span class="planet-symbol"><strong>${symbol}</strong></span><span>${label}</span></span>`;
+      }
+
+      function renderTables(hours, nowUtc, tz) {
+        dayTableBody.innerHTML = "";
+        nightTableBody.innerHTML = "";
+
+        let activePlanet = "-";
+        for (const item of hours) {
+          const isCurrent = nowUtc >= item.startUtc && nowUtc < item.endUtc;
+          if (isCurrent) {
+            const sym = PLANET_SYMBOL[item.planet] || "";
+            const nome = PLANET_PT[item.planet] || item.planet;
+            activePlanet = sym ? `${sym} ${nome}`.trim() : nome;
+          }
+
+          const tr = document.createElement("tr");
+          if (isCurrent) {
+            tr.classList.add("current-row");
+            tr.classList.add(item.period === "day" ? "current-row-day" : "current-row-night");
+          }
+          const startParts = formatDateTimePartsInTz(item.startUtc, tz);
+          const endParts = formatDateTimePartsInTz(item.endUtc, tz);
+          tr.innerHTML = `
+      <td>${item.hour}</td>
+      <td>${planetCell(item.planet)}</td>
+      <td>${startParts.date} <span class="time-strong">${startParts.time}</span></td>
+      <td>${endParts.date} <span class="time-strong">${endParts.time}</span></td>
+    `;
+
+          if (item.period === "day") dayTableBody.appendChild(tr);
+          else nightTableBody.appendChild(tr);
+        }
+
+        currentRulerEl.textContent = activePlanet;
+      }
+
+      function updateNowDisplay(tz) {
+        const now = new Date();
+        nowTimeEl.textContent = new Intl.DateTimeFormat("pt-PT", {
+          timeZone: tz,
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }).format(now);
+        const dateLabel = selectedDateStr
+          ? formatDateForLabel(selectedDateStr, tz)
+          : new Intl.DateTimeFormat("pt-PT", {
+              timeZone: tz,
+              weekday: "long",
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+            }).format(now);
+        currentDateEl.textContent = dateLabel;
+      }
+
+      function rebuild() {
+        try {
+          const lat = Number(latInput.value);
+          const lng = Number(lngInput.value);
+          const tz = tzInput.value.trim();
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error("Latitude ou longitude inválidas.");
+          new Intl.DateTimeFormat("pt-PT", { timeZone: tz }).format(new Date());
+
+          currentTimezone = tz;
+          const dateStr = selectedDateStr || getTodayDateInTimezone(tz);
+          const dateUtcMidnight = parseDate(dateStr);
+          const nextDateUtcMidnight = new Date(dateUtcMidnight.getTime() + 24 * 3600000);
+
+          const sunriseUtc = computeSunTimeUtc(dateUtcMidnight, lat, lng, true);
+          const sunsetUtc = computeSunTimeUtc(dateUtcMidnight, lat, lng, false);
+          const nextSunriseUtc = computeSunTimeUtc(nextDateUtcMidnight, lat, lng, true);
+          if (!sunriseUtc || !sunsetUtc || !nextSunriseUtc) {
+            throw new Error("Não foi possível calcular o nascer ou o pôr do sol para esta localização e data.");
+          }
+
+          const weekday = localWeekdayAt(sunriseUtc, tz);
+          currentHours = buildPlanetaryHours(sunriseUtc, sunsetUtc, nextSunriseUtc, weekday);
+          errorMsgEl.textContent = "";
+          renderTables(currentHours, new Date(), currentTimezone);
+          renderLunarPhases(dateStr, currentTimezone);
+          updateNowDisplay(currentTimezone);
+          renderCalendar();
+        } catch (err) {
+          errorMsgEl.textContent = `Erro: ${err.message}`;
+        }
+      }
+
+      function applySelectedLocation() {
+        const selected = locationSelect.value;
+        if (selected === "manual") return;
+
+        const loc = PORTUGAL_LOCATIONS[selected];
+        if (!loc) return;
+
+        latInput.value = String(loc.lat);
+        lngInput.value = String(loc.lng);
+        tzInput.value = loc.tz;
+      }
+
+      function tick() {
+        if (currentHours.length > 0) {
+          renderTables(currentHours, new Date(), currentTimezone);
+        }
+        updateNowDisplay(currentTimezone);
+      }
+
+      function applyDarkModeUi(isDark) {
+        document.body.classList.toggle("hp-dark", isDark);
+        darkModeToggle.setAttribute("aria-pressed", String(isDark));
+        darkModeToggle.setAttribute("aria-label", isDark ? "Ativar modo claro" : "Ativar modo escuro");
+        darkModeToggle.setAttribute("title", isDark ? "Modo claro" : "Modo escuro");
+      }
+
+      function initDarkModeFromStorage() {
+        const stored = localStorage.getItem(DARK_STORAGE_KEY);
+        const isDark = stored === "1";
+        applyDarkModeUi(isDark);
+      }
+
+      darkModeToggle.addEventListener("click", () => {
+        const next = !document.body.classList.contains("hp-dark");
+        applyDarkModeUi(next);
+        localStorage.setItem(DARK_STORAGE_KEY, next ? "1" : "0");
+      });
+
+      async function saveFullPageImage() {
+        if (typeof html2canvas !== "function") {
+          errorMsgEl.textContent = "Erro: biblioteca de captura indisponível.";
+          return;
+        }
+        const root = document.getElementById("horas-planetarias-divi");
+        const lunarWasExpanded = lunarToggleBtn.getAttribute("aria-expanded") === "true";
+        const legendWasExpanded = legendToggleBtn.getAttribute("aria-expanded") === "true";
+
+        if (!lunarWasExpanded) {
+          lunarMonthLabel.classList.remove("hidden");
+          lunarPhasesGrid.classList.remove("hidden");
+        }
+        if (!legendWasExpanded) {
+          legendGrid.classList.remove("hidden");
+        }
+
+        saveScreenshotBtn.disabled = true;
+        const prevLabel = saveScreenshotBtn.textContent;
+        saveScreenshotBtn.textContent = "A gerar a imagem…";
+
+        await new Promise((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        });
+
+        try {
+          const canvas = await html2canvas(root, {
+            scale: Math.min(2, Math.max(1.25, window.devicePixelRatio || 1)),
+            useCORS: true,
+            logging: false,
+            backgroundColor: document.body.classList.contains("hp-dark") ? "#0a0d14" : "#eef2f8",
+            windowWidth: root.scrollWidth,
+            windowHeight: root.scrollHeight,
+          });
+          const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+          const link = document.createElement("a");
+          link.download = `horas-planetarias-${stamp}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          errorMsgEl.textContent = "";
+        } catch (err) {
+          errorMsgEl.textContent = `Erro ao guardar a imagem: ${err.message || err}`;
+        } finally {
+          if (!lunarWasExpanded) {
+            lunarMonthLabel.classList.add("hidden");
+            lunarPhasesGrid.classList.add("hidden");
+          }
+          if (!legendWasExpanded) {
+            legendGrid.classList.add("hidden");
+          }
+          saveScreenshotBtn.disabled = false;
+          saveScreenshotBtn.textContent = prevLabel;
+        }
+      }
+
+      saveScreenshotBtn.addEventListener("click", () => {
+        void saveFullPageImage();
+      });
+
+      calendarMonthSelect.addEventListener("change", onCalendarMonthYearChange);
+      calendarYearSelect.addEventListener("change", onCalendarMonthYearChange);
+
+      refreshBtn.addEventListener("click", rebuild);
+      todayBtn.addEventListener("click", () => {
+        selectedDateStr = null;
+        calendarMonthCursor = null;
+        calendarPanel.classList.add("hidden");
+        rebuild();
+      });
+      datePickerBtn.addEventListener("click", () => {
+        if (!calendarMonthCursor) {
+          const baseDate = parseDate(selectedDateStr || getTodayDateInTimezone(currentTimezone));
+          calendarMonthCursor = new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1));
+        }
+        calendarPanel.classList.toggle("hidden");
+        if (!calendarPanel.classList.contains("hidden")) renderCalendar();
+      });
+      prevMonthBtn.addEventListener("click", () => {
+        if (!calendarMonthCursor) return;
+        calendarMonthCursor = new Date(
+          Date.UTC(calendarMonthCursor.getUTCFullYear(), calendarMonthCursor.getUTCMonth() - 1, 1),
+        );
+        renderCalendar();
+      });
+      nextMonthBtn.addEventListener("click", () => {
+        if (!calendarMonthCursor) return;
+        calendarMonthCursor = new Date(
+          Date.UTC(calendarMonthCursor.getUTCFullYear(), calendarMonthCursor.getUTCMonth() + 1, 1),
+        );
+        renderCalendar();
+      });
+      locationSelect.addEventListener("change", () => {
+        applySelectedLocation();
+        rebuild();
+      });
+      latInput.addEventListener("input", () => {
+        locationSelect.value = "manual";
+      });
+      lngInput.addEventListener("input", () => {
+        locationSelect.value = "manual";
+      });
+      tzInput.addEventListener("input", () => {
+        locationSelect.value = "manual";
+      });
+      legendToggleBtn.addEventListener("click", () => {
+        const isExpanded = legendToggleBtn.getAttribute("aria-expanded") === "true";
+        legendToggleBtn.setAttribute("aria-expanded", String(!isExpanded));
+        legendGrid.classList.toggle("hidden", isExpanded);
+      });
+      lunarToggleBtn.addEventListener("click", () => {
+        const isExpanded = lunarToggleBtn.getAttribute("aria-expanded") === "true";
+        lunarToggleBtn.setAttribute("aria-expanded", String(!isExpanded));
+        lunarMonthLabel.classList.toggle("hidden", isExpanded);
+        lunarPhasesGrid.classList.toggle("hidden", isExpanded);
+      });
+      initDarkModeFromStorage();
+      initCalendarYearOptions();
+      applySelectedLocation();
+      renderLegend();
+      rebuild();
+      setInterval(tick, 1000);
+    </script>
+  </body>
+</html>
